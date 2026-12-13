@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="format-detection" content="telephone=no" />
+<title>LRK-WH802L 沥青无核密度仪 · 扫码实训系统</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --brand: #0f4c81;
+    --brand-light: #e0f2fe;
+    --danger: #dc2626;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --lcd-bg: #a7b98f;
+    --lcd-ink: #1b2814;
+    --panel-bg: #eceee9;
+    --key-num: #3f6f8f;
+    --key-fn: #8f7b52;
+    --key-ok: #46788e;
+    --nav-h: 62px;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    box-shadow: 0 0 28px rgba(15, 23, 42, 0.08);
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--brand);
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .topbar-sub {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  .audio-badge {
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .audio-badge.muted {
+    background: rgba(220,38,38,0.85);
+    border-color: rgba(255,255,255,0.4);
+  }
+  .content {
+    padding: 10px 12px 14px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+  }
+  .hidden { display: none !important; }
+
+  /* ===== 1:1 仪器面板 ===== */
+  .gauge-wrap {
+    position: relative;
+    background: var(--panel-bg);
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 10px 12px 12px;
+    box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(15,23,42,0.12);
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .gauge-wrap.scanning {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+  }
+  .gauge-wrap.fault {
+    border-color: var(--danger);
+    animation: shake 0.35s ease-in-out 2;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .gauge-header {
+    background: #334155;
+    color: #f8fafc;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .lcd-bezel {
+    background: #475569;
+    padding: 6px;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.45);
+  }
+  .lcd-screen {
+    background: #879678;
+    color: var(--lcd-ink);
+    min-height: 118px;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: "Consolas", "Courier New", "PingFang SC", monospace;
+    font-size: 12.5px;
+    line-height: 1.48;
+    position: relative;
+    transition: background 0.25s;
+    user-select: none;
+  }
+  .lcd-screen.on {
+    background: var(--lcd-bg);
+    box-shadow: inset 0 0 12px rgba(20, 40, 10, 0.14);
+  }
+  .lcd-statusbar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    border-bottom: 1px dashed rgba(27,40,20,0.35);
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .lcd-line {
+    white-space: pre-wrap;
+  }
+  .lcd-line.selected {
+    background: var(--lcd-ink);
+    color: var(--lcd-bg);
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+  .lcd-progress {
+    height: 8px;
+    background: rgba(27,40,20,0.18);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .lcd-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--lcd-ink);
+    transition: width 0.1s linear;
+  }
+  .warning-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 7px 2px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(220,38,38,0.06);
+  }
+  .warning-strip.hl {
+    outline: 2px solid var(--danger);
+    background: rgba(220,38,38,0.14);
+  }
+  .warning-text {
+    color: #c81e1e;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .lra-logo {
+    font-weight: 900;
+    font-style: italic;
+    font-size: 15px;
+    color: #1d4ed8;
+    letter-spacing: 1px;
+  }
+  .control-deck {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .power-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.55);
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 4px;
+  }
+  .power-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #b91c1c;
+  }
+  .rocker-btn {
+    width: 46px;
+    height: 68px;
+    border-radius: 8px;
+    border: 2px solid #64748b;
+    background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+  }
+  .rocker-btn.on {
+    border-color: #16a34a;
+    background: linear-gradient(180deg, #166534 0%, #14532d 100%);
+    box-shadow: 0 0 10px rgba(22,163,74,0.45);
+  }
+  .power-led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+  .power-led.on {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 6px;
+    background: #d6dfd8;
+    border: 1px solid #94a3b8;
+    border-radius: 10px;
+  }
+  .keypad.hl {
+    outline: 2px solid var(--brand);
+  }
+  .kbtn {
+    height: 44px;
+    border: 1px solid rgba(15,23,42,0.25);
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--key-num);
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(15,23,42,0.3);
+    user-select: none;
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .kbtn.fn { background: var(--key-fn); font-size: 13px; }
+  .kbtn.ok { background: var(--key-ok); font-size: 13px; }
+  .kbtn:active, .kbtn.pressed {
+    transform: translateY(2px);
+    filter: brightness(1.18);
+    box-shadow: none;
+  }
+  .kbtn.demo-hl {
+    outline: 3px solid #ef4444;
+    outline-offset: 1px;
+    animation: pulseRing 0.8s infinite;
+  }
+  @keyframes pulseRing {
+    0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+  }
+  .gauge-footer {
+    margin-top: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #475569;
+  }
+  .touch-danger-btn {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* ===== 视频控制与字幕 ===== */
+  .subtitle-box {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+  }
+  .sub-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #93c5fd;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .sub-text {
+    font-size: 14.5px;
+    line-height: 1.65;
+    min-height: 68px;
+    color: #f8fafc;
+  }
+  .sub-progress-wrap {
+    height: 5px;
+    background: rgba(255,255,255,0.16);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 9px;
+  }
+  .sub-progress {
+    height: 100%;
+    width: 0%;
+    background: #38bdf8;
+    transition: width 0.15s linear;
+  }
+  .fallback-note {
+    margin-top: 7px;
+    font-size: 11px;
+    color: #fde68a;
+  }
+  .player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #e2e8f0;
+    color: var(--ink);
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: #fff;
+  }
+  .btn-ok {
+    background: var(--ok);
+    color: #fff;
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .chapter-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-top: 9px;
+  }
+  .pill {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+
+  /* ===== 仿真环境 & 考核 & 手册 ===== */
+  .env-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .env-chip {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .env-chip.active {
+    background: var(--brand-light);
+    border-color: var(--brand);
+    color: var(--brand);
+    font-weight: 700;
+  }
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .task-item.done {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .cert-box {
+    border: 2px solid var(--brand);
+    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(180deg, #f8fafc, #eff6ff);
+  }
+  .manual-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 8px 0;
+  }
+  .manual-table th, .manual-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px;
+    text-align: center;
+  }
+  .manual-table th {
+    background: #f1f5f9;
+  }
+  .manual-table input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 4px;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  /* ===== 底部导航栏 ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 40;
+  }
+  .nav-item {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .nav-item .ico { font-size: 18px; line-height: 1; }
+  .nav-item.active {
+    color: var(--brand);
+    font-weight: 700;
+  }
+
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    .topbar, .bottom-nav, #panel-video, #panel-sim, #panel-exam, #gauge-container, .no-print {
+      display: none !important;
+    }
+    #panel-manual { display: block !important; }
+    .app-shell { max-width: 100%; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">LRK-WH802L 沥青无核密度仪</div>
+      <div class="topbar-sub">微信扫码实训系统 · MP3 真人语音版</div>
+    </div>
+    <button id="btn-mute" class="audio-badge" type="button">🔊 语音开</button>
+  </header>
+
+  <main class="content">
+    <!-- 教学视频控制区 -->
+    <section id="panel-video">
+      <div class="subtitle-box">
+        <div class="sub-meta">
+          <span id="vid-chapter">一、仪器认知与安全红线</span>
+          <span id="vid-step-counter">1 / 16</span>
+        </div>
+        <div id="vid-subtitle" class="sub-text">点击下方“开始播放”启动带真人语音讲解的 1:1 交互教学演示。</div>
+        <div class="sub-progress-wrap"><div id="vid-progress" class="sub-progress"></div></div>
+        <div id="vid-fallback-note" class="fallback-note hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="player-controls">
+          <button id="btn-play" class="btn btn-primary" type="button">▶ 开始播放</button>
+          <button id="btn-prev" class="btn btn-sm" type="button">上一节</button>
+          <button id="btn-next" class="btn btn-sm" type="button">下一节</button>
+          <select id="sel-rate" class="btn btn-sm" aria-label="倍速">
+            <option value="0.85">0.85x 慢速</option>
+            <option value="1" selected>1.0x 标准</option>
+            <option value="1.15">1.15x 稍快</option>
+          </select>
+          <label style="font-size:12px;color:#475569;display:flex;align-items:center;gap:4px;">
+            <input id="chk-pause-ch" type="checkbox" /> 节末停顿
+          </label>
+        </div>
+        <div id="chapter-pills" class="chapter-pills"></div>
+      </div>
+    </section>
+
+    <!-- 仿真环境选择区 -->
+    <section id="panel-sim" class="card hidden">
+      <div style="font-size:13px;font-weight:700;">1:1 真机自由仿真 · 工况切换</div>
+      <div class="env-row" id="env-chips">
+        <button class="env-chip active" data-surface="road_dry" type="button">干燥沥青路面 (AC-13)</button>
+        <button class="env-chip" data-surface="std_block" type="button">标准校准块 (2.350)</button>
+        <button class="env-chip" data-surface="road_wet" type="button">表面明水 (异常偏大)</button>
+        <button class="env-chip" data-surface="road_loose" type="button">松散离析 (空隙偏大)</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-reset-sim" class="btn btn-sm" type="button">重置仪器状态</button>
+        <button id="btn-export-csv" class="btn btn-sm btn-ok" type="button">导出实测 CSV</button>
+      </div>
+    </section>
+
+    <!-- 实操考核任务区 -->
+    <section id="panel-exam" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-size:14px;font-weight:700;">学生实操闯关考核（共 5 关）</div>
+        <span id="exam-score-tag" style="font-size:12px;font-weight:700;color:var(--brand);">得分：0 / 100</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="stu-name" placeholder="姓名（用于生成凭证）" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+        <input id="stu-id" placeholder="学号" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+      </div>
+      <div class="env-row" aria-label="考核工况">
+        <button class="env-chip active" data-surface="road_dry" type="button">干燥沥青路面 (AC-13)</button>
+        <button class="env-chip" data-surface="std_block" type="button">标准校准块 (2.350)</button>
+      </div>
+      <div id="exam-tasks"></div>
+      <div id="exam-cert" class="cert-box hidden" style="margin-top:10px;"></div>
+    </section>
+
+    <!-- 共享的 1:1 真机面板 -->
+    <section id="gauge-container" class="card" style="padding:10px;">
+      <div id="gauge-wrap" class="gauge-wrap">
+        <div class="gauge-header">LRK-WH802L 沥青无核密度仪</div>
+        <div class="lcd-bezel">
+          <div id="lcd-screen" class="lcd-screen">
+            <div style="text-align:center;padding-top:34px;opacity:0.45;font-weight:700;">[ 电源已关闭 · 请按左下角开关开机 ]</div>
+          </div>
+        </div>
+        <div id="warning-strip" class="warning-strip">
+          <span class="warning-text">测试开始后不能触摸仪器!!!</span>
+          <span class="lra-logo">LRA</span>
+        </div>
+        <div class="control-deck">
+          <div class="power-col">
+            <span class="power-label">开关</span>
+            <button id="btn-power" class="rocker-btn" type="button" aria-label="电源开关">
+              <span>I</span>
+              <span>O</span>
+            </button>
+            <div id="power-led" class="power-led"></div>
+          </div>
+          <div id="keypad" class="keypad">
+            <button class="kbtn" data-key="7" type="button">7</button>
+            <button class="kbtn" data-key="8" type="button">8</button>
+            <button class="kbtn" data-key="9" type="button">9</button>
+            <button class="kbtn fn" data-key="↑" type="button">↑</button>
+            <button class="kbtn" data-key="4" type="button">4</button>
+            <button class="kbtn" data-key="5" type="button">5</button>
+            <button class="kbtn" data-key="6" type="button">6</button>
+            <button class="kbtn fn" data-key="↓" type="button">↓</button>
+            <button class="kbtn" data-key="1" type="button">1</button>
+            <button class="kbtn" data-key="2" type="button">2</button>
+            <button class="kbtn" data-key="3" type="button">3</button>
+            <button class="kbtn fn" data-key="取消" type="button">取消</button>
+            <button class="kbtn fn" data-key="计算" type="button">计算</button>
+            <button class="kbtn" data-key="." type="button">.</button>
+            <button class="kbtn" data-key="0" type="button">0</button>
+            <button class="kbtn ok" data-key="确认" type="button">确认</button>
+          </div>
+        </div>
+        <div class="gauge-footer">
+          <span>北京联睿科技有限公司</span>
+          <button id="btn-touch-fault" class="touch-danger-btn" type="button">✋ 模拟测试中误触机身</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图文手册与随堂记录表 -->
+    <section id="panel-manual" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;font-size:15px;">LRK-WH802L 标准操作规程</h3>
+          <button class="btn btn-sm btn-primary no-print" onclick="window.print()" type="button">打印 A4 纸质版</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 8px;">依据：《公路路基路面现场测试规程》JTG 3450—2019（T 0925 无核密度仪法）</p>
+        <ol style="font-size:12.5px;line-height:1.7;padding-left:18px;margin:0;">
+          <li><strong>开机与标准块核验</strong>：将仪器平稳放于标准块上，打开电源开关，执行标准块检定，误差应在允许范围内。</li>
+          <li><strong>参数设置</strong>：进入参数设置菜单，逐项核对并输入<strong>最大理论密度</strong>（如 AC-13 常见 2.485 g/cm³）、<strong>铺层厚度</strong>（mm）与<strong>公称最大粒径</strong>（mm）。</li>
+          <li><strong>钻芯标定</strong>：首次测试新混合料前，取代表性测点钻芯测毛体积密度，输入仪器自动计算密度偏置修正值。</li>
+          <li><strong>五点梅花形实测</strong>：清扫测点浮料与明水，平稳放置仪器。按<strong>确认</strong>键后<strong>立即松手</strong>（测试开始后严禁触摸仪器），3 秒后读取密度与压实度；四周 15 cm 顺时针完成 5 点测量。</li>
+          <li><strong>统计与关机</strong>：按<strong>计算</strong>键查看五点平均值与压实度；实验后关机、干布擦净底盘并装箱。</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h4 style="margin:0 0 6px;font-size:14px;">随堂五点实验记录表（自动计算）</h4>
+        <div style="display:flex;gap:8px;align-items:center;font-size:12px;margin-bottom:6px;">
+          <span>最大理论密度 (g/cm³)：</span>
+          <input id="rec-maxd" type="number" step="0.001" value="2.485" style="width:82px;padding:4px;border:1px solid #cbd5e1;border-radius:6px;" />
+        </div>
+        <table class="manual-table">
+          <thead><tr><th>测点</th><th>实测密度 (g/cm³)</th><th>压实度 (%)</th><th>空隙率 (%)</th></tr></thead>
+          <tbody id="rec-tbody"></tbody>
+          <tfoot>
+            <tr style="font-weight:700;background:#eff6ff;">
+              <td>平均值</td><td id="rec-avg-d">—</td><td id="rec-avg-k">—</td><td id="rec-avg-v">—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="video" type="button"><span class="ico">🎬</span><span>教学视频</span></button>
+    <button class="nav-item" data-tab="sim" type="button"><span class="ico">🎛️</span><span>真机仿真</span></button>
+    <button class="nav-item" data-tab="exam" type="button"><span class="ico">📝</span><span>实操考核</span></button>
+    <button class="nav-item" data-tab="manual" type="button"><span class="ico">📘</span><span>图文手册</span></button>
+  </nav>
+</div>
+
+<script>
+const SCRIPT = [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "外观面板与核心警示", "text": "欢迎学习 LRK-WH802L 沥青无核密度仪标准操作课程。本仪器采用高频电磁场法，无辐射、测量快。请重点记住面板中央的红色警示：测试开始后，绝对不能触摸仪器，也不能将脚或金属物体靠近底座，否则电磁场受扰会导致数据严重失真。", "action": {"type": "highlight", "target": "warning"}}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "按键布局与电源开关", "text": "面板左下方是带防水罩的船型电源开关，右侧是四乘四薄膜按键矩阵，包含零到九数字键、小数点、上下方向键、计算键、取消键和确认键。日常搬运时，请双手提握左右两侧旋钮或手柄，切勿摔碰底部感应盘。", "action": {"type": "highlight", "target": "keypad"}}, {"id": "s03", "chapter": 1, "chapter_title": "二、开机自检与标准块核验", "title": "打开电源并完成预热", "text": "下面进入实操演示。首先，将仪器平稳放置在配套的高密度标准块上，按下左下角电源开关开机。屏幕亮起后，仪器会自动进行电量检测与传感器自检，请耐心等待进入主菜单界面。", "action": {"type": "power_on", "surface": "std_block"}}, {"id": "s04", "chapter": 1, "chapter_title": "二、开机自检与标准块核验", "title": "执行标准块检定", "text": "正式上路测试前，必须先用标准块核对仪器状态。在主菜单中选择标准块检定，按下确认键开始三秒扫描。注意观察，扫描期间手必须完全离开仪器。若实测读数在标准值允许误差范围内，说明仪器状态正常。", "action": {"type": "run_std_check"}}, {"id": "s05", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "进入参数设置界面", "text": "不同沥青混合料的密度和厚度不同，测量前必须核对并输入准确参数。按向下方向键移动光标至参数设置，然后按确认键进入混合料参数菜单。", "action": {"type": "goto_params"}}, {"id": "s06", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入最大理论密度 2.485", "text": "第一项是最大理论密度，这是计算压实度的核心基准。我们以 AC-13 混合料为例，依次按下数字 2、小数点、4、8、5，再按确认键保存。输入错误时，可以随时按取消键清除重输。", "action": {"type": "input_param", "field": "maxDensity", "keys": ["2", ".", "4", "8", "5", "确认"]}}, {"id": "s07", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入铺层厚度 50 mm", "text": "接下来设置沥青面层的铺层厚度。按向下键选中铺层厚度，依次按下 5 和 0，将厚度设为 50 毫米，按确认键保存。厚度设置直接影响电磁场的有效穿透深度，务必与实际压实厚度一致。", "action": {"type": "input_param", "field": "thickness", "keys": ["5", "0", "确认"]}}, {"id": "s08", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入公称最大粒径 13.2 mm", "text": "第三项是公称最大粒径。按向下键选中该项，依次输入 1、3、小数点、2，按确认键保存。至此，混合料基本参数全部设置完成，按取消键返回主菜单。", "action": {"type": "input_param", "field": "aggSize", "keys": ["1", "3", ".", "2", "确认", "取消"]}}, {"id": "s09", "chapter": 3, "chapter_title": "四、钻芯标定与修正值反算", "title": "为何需要钻芯标定", "text": "由于不同石料的介电常数存在差异，首次检测某一种新配合比路面时，必须用现场钻芯法实测的毛体积密度来标定无核密度仪。我们移动光标进入钻芯标定菜单。", "action": {"type": "goto_calib"}}, {"id": "s10", "chapter": 3, "chapter_title": "四、钻芯标定与修正值反算", "title": "输入钻芯密度自动反算偏置", "text": "假设现场钻芯实测密度为 2.380 克每立方厘米，而仪器原始读数为 2.345。我们依次输入 2、小数点、3、8、0 并按确认键，仪器会自动计算出正 0.035 的密度修正偏置并写入系统，后续所有测点都将自动应用该修正值。", "action": {"type": "run_calib", "keys": ["2", ".", "3", "8", "0", "确认", "取消"]}}, {"id": "s11", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "测点清理与规范放置", "text": "回到路面实测环节。依据公路路基路面现场测试规程，先将测点表面清扫干净，确认无明水、无松散浮料。将仪器平稳轻放于第一个测点中心，进入路面测试界面。", "action": {"type": "goto_measure", "surface": "road_dry"}}, {"id": "s12", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "错误示范：测试中触碰仪器", "text": "先看一个课堂上最常见的错误操作。按下确认键开始扫描后，如果手还搭在仪器外壳上，仪器会立刻监测到电磁场异常波动，屏幕弹出干扰告警，本次测量作废。切记：按下确认键后手要马上撤离。", "action": {"type": "measure_touch_error"}}, {"id": "s13", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "正确完成第 1 点测量", "text": "现在进行规范操作。按确认键启动测量并立即松手，等待三秒倒计时结束并听到嘀声提示，屏幕稳定显示第 1 点的实测密度、压实度与空隙率。", "action": {"type": "measure_point", "pointIndex": 1}}, {"id": "s14", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "梅花形布点完成第 2 至第 5 点", "text": "为了消除局部骨料不均带来的误差，单点测试通常采用五点梅花形布点法：以第一点为中心，在其四周约 15 厘米处顺时针依次移动仪器，完成第 2、3、4、5 点的测量。", "action": {"type": "measure_remaining_points"}}, {"id": "s15", "chapter": 5, "chapter_title": "六、一键统计、记录与关机维护", "title": "按下计算键输出五点统计结果", "text": "五点全部测完后，按下左下角的计算键。屏幕将自动汇总五点平均密度、平均压实度、标准差以及是否满足规范要求。请及时将数据抄录到实验记录表中。", "action": {"type": "show_stats"}}, {"id": "s16", "chapter": 5, "chapter_title": "六、一键统计、记录与关机维护", "title": "规范关机与日常收纳", "text": "实验结束后，先关闭左下角电源开关，用干布擦拭仪器底部感应盘上的沥青油渍与灰尘，切忌使用汽油等强溶剂擦洗，随后放回防震仪器箱并定期充电。本节教学到此结束，请切换至真机仿真或实操考核开始练习。", "action": {"type": "power_off"}}];
+
+/* ===== 音频引擎：本地 MP3 优先 + 微信手势解锁 + 缺失自动降级 ===== */
+const AudioEngine = {
+  el: new Audio(),
+  ctx: null,
+  muted: false,
+  rate: 1.0,
+  _timer: null,
+  _raf: null,
+  _cancel: null,
+
+  init() {
+    this.el.preload = "auto";
+    this.el.setAttribute("playsinline", "true");
+    this.el.setAttribute("webkit-playsinline", "true");
+  },
+
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !this.ctx) this.ctx = new AC();
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) {}
+  },
+
+  beep(freq = 880, dur = 0.06, vol = 0.14) {
+    if (this.muted) return;
+    try {
+      this.unlock();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+
+  stop() {
+    const cancel = this._cancel;
+    this._cancel = null;
+    if (cancel) cancel();
+    clearTimeout(this._timer);
+    cancelAnimationFrame(this._raf);
+    this.el.onended = null;
+    this.el.onerror = null;
+    this.el.pause();
+    this.el.currentTime = 0;
+  },
+
+  playStep(step, onProgress, onFallback) {
+    return new Promise((resolve) => {
+      this.stop();
+      let cancelled = false;
+      this._cancel = () => { cancelled = true; resolve(); };
+      const fallbackMs = Math.max(4500, Math.round((step.text.length * 265) / this.rate));
+
+      const runFallback = (reason) => {
+        if (cancelled) return;
+        if (onFallback) onFallback(reason);
+        const start = performance.now();
+        const tick = (now) => {
+          if (cancelled) return;
+          const p = Math.min(1, (now - start) / fallbackMs);
+          if (onProgress) onProgress(p);
+          if (p < 1) {
+            this._raf = requestAnimationFrame(tick);
+          } else {
+            resolve();
+          }
+        };
+        this._raf = requestAnimationFrame(tick);
+      };
+
+      if (this.muted) {
+        runFallback("当前已静音，正在按自然阅读速度展示字幕。");
+        return;
+      }
+
+      const src = `./audio/${step.id}.mp3`;
+      let settled = false;
+      const finish = () => {
+        if (settled || cancelled) return;
+        settled = true;
+        cancelAnimationFrame(this._raf);
+        if (onProgress) onProgress(1);
+        resolve();
+      };
+
+      this.el.src = src;
+      this.el.playbackRate = this.rate;
+
+      const trackAudio = () => {
+        if (settled || cancelled) return;
+        if (this.el.duration && isFinite(this.el.duration)) {
+          if (onProgress) onProgress(Math.min(1, this.el.currentTime / this.el.duration));
+        }
+        this._raf = requestAnimationFrame(trackAudio);
+      };
+
+      this.el.onended = finish;
+      this.el.onerror = () => {
+        if (settled || cancelled) return;
+        settled = true;
+        runFallback("未检测到 ./audio/" + step.id + ".mp3（请先运行 scripts/generate_audio.py 生成配音），已切换匀速字幕模式。");
+      };
+
+      const p = this.el.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (cancelled || settled) return;
+          if (onFallback) onFallback("");
+          this._raf = requestAnimationFrame(trackAudio);
+        }).catch(() => {
+          if (settled || cancelled) return;
+          settled = true;
+          runFallback("浏览器暂未允许自动发声，已切换匀速字幕模式；点击“开始播放”可恢复人声。");
+        });
+      } else {
+        this._raf = requestAnimationFrame(trackAudio);
+      }
+    });
+  }
+};
+AudioEngine.init();
+
+/* ===== 1:1 仪器底层状态机 ===== */
+const Machine = {
+  power: false,
+  screen: "off", // off | menu | std | params | calib | measure | stats | fault
+  menuIdx: 0,
+  paramIdx: 0,
+  editing: false,
+  inputBuf: "",
+  surface: "road_dry",
+  params: {
+    maxDensity: 2.485,
+    thickness: 50,
+    aggSize: 13.2,
+    offset: 0.000
+  },
+  stdResult: null,
+  points: [],
+  scanning: false,
+  scanTimer: null,
+  scanPct: 0,
+  touchFaultCount: 0,
+  scanDone: null,
+  examFlags: { stdDone: false, maxDSet: false, thickSet: false, pts3Done: false, statsDone: false },
+
+  stopScan() {
+    clearInterval(this.scanTimer);
+    this.scanning = false;
+    document.getElementById("gauge-wrap").classList.remove("scanning");
+    const done = this.scanDone;
+    this.scanDone = null;
+    if (done) done();
+  },
+
+  reset() {
+    this.stopScan();
+    this.power = false;
+    this.screen = "off";
+    this.menuIdx = 0;
+    this.paramIdx = 0;
+    this.editing = false;
+    this.inputBuf = "";
+    this.params = { maxDensity: 2.485, thickness: 50, aggSize: 13.2, offset: 0.000 };
+    this.stdResult = null;
+    this.points = [];
+    this.surface = "road_dry";
+    this.touchFaultCount = 0;
+    this.examFlags = { stdDone: false, maxDSet: false, thickSet: false, pts3Done: false, statsDone: false };
+    document.querySelectorAll(".env-chip").forEach(x => x.classList.toggle("active", x.dataset.surface === "road_dry"));
+    this.scanning = false;
+    this.scanPct = 0;
+    this.render();
+  },
+
+  togglePower(forceState) {
+    const next = typeof forceState === "boolean" ? forceState : !this.power;
+    this.power = next;
+    AudioEngine.beep(next ? 1046 : 440, 0.1);
+    if (!next) {
+      this.stopScan();
+      this.screen = "off";
+    } else {
+      this.screen = "menu";
+      this.menuIdx = 0;
+      this.editing = false;
+      this.inputBuf = "";
+    }
+    this.render();
+  },
+
+  triggerTouchFault() {
+    if (!this.scanning) {
+      AudioEngine.beep(320, 0.08);
+      return;
+    }
+    this.stopScan();
+    this.touchFaultCount += 1;
+    this.screen = "fault";
+    AudioEngine.beep(240, 0.35, 0.22);
+    const wrap = document.getElementById("gauge-wrap");
+    wrap.classList.remove("scanning");
+    wrap.classList.add("fault");
+    setTimeout(() => wrap.classList.remove("fault"), 900);
+    this.render();
+    Exam.check();
+  },
+
+  startScan(mode, onDone) {
+    if (this.scanning) return;
+    this.scanDone = onDone;
+    this.scanning = true;
+    this.scanPct = 0;
+    document.getElementById("gauge-wrap").classList.add("scanning");
+    AudioEngine.beep(980, 0.08);
+    this.render();
+
+    const stepMs = 100;
+    const totalMs = 2400;
+    let elapsed = 0;
+    this.scanTimer = setInterval(() => {
+      elapsed += stepMs;
+      this.scanPct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+      this.render();
+      if (elapsed >= totalMs) {
+        this.stopScan();
+        AudioEngine.beep(1320, 0.14);
+
+        if (mode === "std") {
+          const d = this.surface === "std_block" ? 2.351 : 2.192;
+          this.stdResult = { val: d, pass: Math.abs(d - 2.350) <= 0.015 };
+          if (this.stdResult.pass) this.examFlags.stdDone = true;
+        } else if (mode === "measure") {
+          let base = 2.355;
+          if (this.surface === "road_wet") base = 2.462;
+          else if (this.surface === "road_loose") base = 2.248;
+          else if (this.surface === "std_block") base = 2.350;
+          const jitter = ((this.points.length * 7) % 11 - 5) * 0.002;
+          const density = +(base + this.params.offset + jitter).toFixed(3);
+          const comp = +((density / this.params.maxDensity) * 100).toFixed(1);
+          const voids = +(100 - comp).toFixed(1);
+          if (this.points.length >= 5) this.points = [];
+          this.points.push({ idx: this.points.length + 1, density, comp, voids });
+          if (this.points.length >= 3) this.examFlags.pts3Done = true;
+        }
+        this.render();
+        Exam.check();
+
+      }
+    }, stepMs);
+  },
+
+  pressKey(k, onScanDone) {
+    if (!this.power) return;
+    AudioEngine.beep(k === "确认" ? 1120 : k === "取消" ? 560 : 820, 0.045);
+    const btn = document.querySelector(`.kbtn[data-key="${k}"]`);
+    if (btn) {
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 140);
+    }
+    if (this.scanning) {
+      this.triggerTouchFault();
+      return;
+    }
+    if (this.screen === "fault") {
+      if (k === "取消" || k === "确认") {
+        this.screen = "measure";
+        this.render();
+      }
+      return;
+    }
+
+    // 任意界面按计算键查看统计
+    if (k === "计算") {
+      this.screen = "stats";
+      if (this.points.length >= 3) this.examFlags.statsDone = true;
+      this.render();
+      Exam.check();
+      return;
+    }
+
+    if (this.screen === "menu") {
+      if (k === "↑") this.menuIdx = (this.menuIdx + 3) % 4;
+      else if (k === "↓") this.menuIdx = (this.menuIdx + 1) % 4;
+      else if (k === "确认") {
+        const targets = ["measure", "params", "std", "calib"];
+        this.screen = targets[this.menuIdx];
+        this.editing = false;
+        this.inputBuf = "";
+      }
+      this.render();
+      return;
+    }
+
+    if (this.screen === "std") {
+      if (k === "确认") this.startScan("std", onScanDone);
+      else if (k === "取消") this.screen = "menu";
+      this.render();
+      return;
+    }
+
+    if (this.screen === "measure") {
+      if (k === "确认") this.startScan("measure");
+      else if (k === "取消") this.screen = "menu";
+      this.render();
+      return;
+    }
+
+    if (this.screen === "stats") {
+      if (k === "取消" || k === "确认") this.screen = "menu";
+      this.render();
+      return;
+    }
+
+    if (this.screen === "params") {
+      if (/^[0-9.]$/.test(k)) {
+        if (!this.editing) { this.editing = true; this.inputBuf = ""; }
+        if (k === "." && this.inputBuf.includes(".")) return;
+        if (this.inputBuf.length < 6) this.inputBuf += k;
+      } else if (k === "↑" && !this.editing) {
+        this.paramIdx = (this.paramIdx + 2) % 3;
+      } else if (k === "↓" && !this.editing) {
+        this.paramIdx = (this.paramIdx + 1) % 3;
+      } else if (k === "取消") {
+        if (this.editing) { this.editing = false; this.inputBuf = ""; }
+        else this.screen = "menu";
+      } else if (k === "确认") {
+        if (this.editing && this.inputBuf) {
+          const v = parseFloat(this.inputBuf);
+          if (!isNaN(v) && v > 0) {
+            if (this.paramIdx === 0) {
+              this.params.maxDensity = +v.toFixed(3);
+              if (Math.abs(this.params.maxDensity - 2.512) < 0.001) this.examFlags.maxDSet = true;
+            } else if (this.paramIdx === 1) {
+              this.params.thickness = Math.round(v);
+              if (this.params.thickness === 40) this.examFlags.thickSet = true;
+            } else if (this.paramIdx === 2) {
+              this.params.aggSize = +v.toFixed(1);
+            }
+          }
+          this.editing = false;
+          this.inputBuf = "";
+          Exam.check();
+        } else {
+          this.editing = true;
+          this.inputBuf = "";
+        }
+      }
+      this.render();
+      return;
+    }
+
+    if (this.screen === "calib") {
+      if (/^[0-9.]$/.test(k)) {
+        if (k === "." && this.inputBuf.includes(".")) return;
+        if (this.inputBuf.length < 6) this.inputBuf += k;
+      } else if (k === "取消") {
+        if (this.inputBuf) this.inputBuf = "";
+        else this.screen = "menu";
+      } else if (k === "确认" && this.inputBuf) {
+        const core = parseFloat(this.inputBuf);
+        if (!isNaN(core) && core > 1.5 && core < 3.0) {
+          this.params.offset = +(core - 2.345).toFixed(3);
+        }
+        this.inputBuf = "";
+      }
+      this.render();
+    }
+  },
+
+  render() {
+    const lcd = document.getElementById("lcd-screen");
+    const pBtn = document.getElementById("btn-power");
+    const led = document.getElementById("power-led");
+    pBtn.classList.toggle("on", this.power);
+    led.classList.toggle("on", this.power);
+    lcd.classList.toggle("on", this.power);
+
+    if (!this.power) {
+      lcd.innerHTML = `<div style="text-align:center;padding-top:34px;opacity:0.45;font-weight:700;">[ 电源已关闭 · 请按左下角开关开机 ]</div>`;
+      return;
+    }
+
+    const surfName = { road_dry: "干燥路面", std_block: "标准块", road_wet: "明水异常", road_loose: "松散离析" }[this.surface];
+    const bar = `<div class="lcd-statusbar"><span>LRK-WH802L | ${surfName}</span><span>🔋94%</span></div>`;
+
+    if (this.screen === "fault") {
+      lcd.innerHTML = bar + `
+        <div class="lcd-line" style="font-weight:900;">!! 电磁场受扰告警 !!</div>
+        <div class="lcd-line">检测到扫描期间触碰机身</div>
+        <div class="lcd-line">本次数据已自动作废</div>
+        <div class="lcd-line">[确认/取消] 返回重测</div>`;
+      return;
+    }
+
+    if (this.screen === "menu") {
+      const items = ["1. 路面密度测试 (5点法)", "2. 混合料参数设置", "3. 标准块检定", "4. 钻芯标定与偏置"];
+      lcd.innerHTML = bar + items.map((t, i) =>
+        `<div class="lcd-line ${i === this.menuIdx ? "selected" : ""}">${i === this.menuIdx ? "▶ " : "  "}${t}</div>`
+      ).join("") + `<div class="lcd-line" style="margin-top:3px;font-size:11px;">[↑↓]选择  [确认]进入  [计算]统计</div>`;
+      return;
+    }
+
+    if (this.screen === "std") {
+      let body = `<div class="lcd-line">标准块参考值: 2.350 g/cm³</div>`;
+      if (this.scanning) {
+        body += `<div class="lcd-line">正在扫描... 请勿触摸仪器!</div><div class="lcd-progress"><div class="lcd-progress-bar" style="width:${this.scanPct}%"></div></div>`;
+      } else if (this.stdResult) {
+        body += `<div class="lcd-line">实测读数: <strong>${this.stdResult.val.toFixed(3)}</strong> g/cm³</div>`;
+        body += `<div class="lcd-line">检定结论: ${this.stdResult.pass ? "合格 (误差≤0.015)" : "超差! 请确认已放于标准块"}</div>`;
+      } else {
+        body += `<div class="lcd-line">请将仪器置于标准块上</div><div class="lcd-line">按 [确认] 开始 3 秒检定</div>`;
+      }
+      lcd.innerHTML = bar + body;
+      return;
+    }
+
+    if (this.screen === "params") {
+      const rows = [
+        ["最大理论密度", this.params.maxDensity.toFixed(3) + " g/cm³"],
+        ["铺层厚度", this.params.thickness + " mm"],
+        ["公称最大粒径", this.params.aggSize.toFixed(1) + " mm"]
+      ];
+      lcd.innerHTML = bar + rows.map((r, i) => {
+        const val = (i === this.paramIdx && this.editing) ? (this.inputBuf + "_") : r[1];
+        return `<div class="lcd-line ${i === this.paramIdx ? "selected" : ""}">${r[0]}: ${val}</div>`;
+      }).join("") + `<div class="lcd-line" style="margin-top:4px;font-size:11px;">直接按数字键输入，[确认]保存，[取消]返回</div>`;
+      return;
+    }
+
+    if (this.screen === "calib") {
+      const sign = this.params.offset >= 0 ? "+" : "";
+      lcd.innerHTML = bar + `
+        <div class="lcd-line">仪器原始读数: 2.345 g/cm³</div>
+        <div class="lcd-line">输入钻芯密度: <strong>${this.inputBuf || "____"}</strong> g/cm³</div>
+        <div class="lcd-line">当前密度偏置: ${sign}${this.params.offset.toFixed(3)} g/cm³</div>
+        <div class="lcd-line" style="font-size:11px;">按数字键输入钻芯值，[确认]反算保存</div>`;
+      return;
+    }
+
+    if (this.screen === "measure") {
+      const last = this.points[this.points.length - 1];
+      let body = `<div class="lcd-line">已测点数: ${this.points.length}/5  理论密度:${this.params.maxDensity.toFixed(3)}</div>`;
+      if (this.scanning) {
+        body += `<div class="lcd-line">扫描中(${this.scanPct}%)... 手立即离开!</div><div class="lcd-progress"><div class="lcd-progress-bar" style="width:${this.scanPct}%"></div></div>`;
+      } else if (last) {
+        body += `<div class="lcd-line">第${last.idx}点密度: <strong>${last.density.toFixed(3)}</strong> g/cm³</div>`;
+        body += `<div class="lcd-line">压实度: <strong>${last.comp.toFixed(1)}%</strong>  空隙率: ${last.voids.toFixed(1)}%</div>`;
+      } else {
+        body += `<div class="lcd-line">请清扫路面并平稳放好仪器</div><div class="lcd-line">按 [确认] 测第 1 点，[计算] 汇总</div>`;
+      }
+      lcd.innerHTML = bar + body;
+      return;
+    }
+
+    if (this.screen === "stats") {
+      if (!this.points.length) {
+        lcd.innerHTML = bar + `<div class="lcd-line">暂无实测数据</div><div class="lcd-line">请先在路面测试中测量测点</div>`;
+        return;
+      }
+      const avgD = this.points.reduce((a, b) => a + b.density, 0) / this.points.length;
+      const avgK = (avgD / this.params.maxDensity) * 100;
+      lcd.innerHTML = bar + `
+        <div class="lcd-line">统计点数: ${this.points.length} 点  (偏置:${this.params.offset >= 0 ? "+" : ""}${this.params.offset.toFixed(3)})</div>
+        <div class="lcd-line">平均密度: <strong>${avgD.toFixed(3)}</strong> g/cm³</div>
+        <div class="lcd-line">平均压实度: <strong>${avgK.toFixed(1)}%</strong> (${avgK >= 96 ? "达标" : "偏低"})</div>
+        <div class="lcd-line" style="font-size:11px;">[取消]返回主菜单</div>`;
+    }
+  }
+};
+
+/* ===== 教学视频播放器（音画双屏障同步） ===== */
+const Player = {
+  idx: 0,
+  playing: false,
+  runId: 0,
+
+  sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  },
+
+  async runAction(act, myRun) {
+    document.getElementById("warning-strip").classList.remove("hl");
+    document.getElementById("keypad").classList.remove("hl");
+    document.querySelectorAll(".kbtn.demo-hl").forEach((el) => el.classList.remove("demo-hl"));
+    if (!act) return;
+
+    const tap = async (k, wait = 460, onScanDone) => {
+      if (this.runId !== myRun) return;
+      const el = document.querySelector(`.kbtn[data-key="${k}"]`);
+      if (el) el.classList.add("demo-hl");
+      await this.sleep(240);
+      if (this.runId !== myRun) return;
+      Machine.pressKey(k, onScanDone);
+      await this.sleep(wait);
+      if (el) el.classList.remove("demo-hl");
+    };
+
+    if (act.type === "highlight") {
+      document.getElementById(act.target === "warning" ? "warning-strip" : "keypad").classList.add("hl");
+    } else if (act.type === "power_on") {
+      Machine.surface = act.surface || "std_block";
+      Machine.togglePower(true);
+    } else if (act.type === "run_std_check") {
+      Machine.surface = "std_block";
+      Machine.screen = "menu";
+      Machine.menuIdx = 2;
+      Machine.render();
+      await tap("确认", 260); // 进入标准块检定菜单
+      if (this.runId !== myRun) return;
+      let finishScan;
+      const scan = new Promise((r) => { finishScan = r; });
+      await tap("确认", 400, finishScan);
+      if (this.runId === myRun) await scan;
+    } else if (act.type === "goto_params") {
+      Machine.screen = "menu";
+      Machine.menuIdx = 1;
+      Machine.render();
+      await tap("确认", 350);
+    } else if (act.type === "input_param") {
+      Machine.screen = "params";
+      Machine.paramIdx = act.field === "maxDensity" ? 0 : act.field === "thickness" ? 1 : 2;
+      Machine.editing = false;
+      Machine.render();
+      for (const k of act.keys) await tap(k, 380);
+    } else if (act.type === "goto_calib") {
+      Machine.screen = "menu";
+      Machine.menuIdx = 3;
+      Machine.render();
+      await tap("确认", 350);
+    } else if (act.type === "run_calib") {
+      Machine.screen = "calib";
+      Machine.inputBuf = "";
+      Machine.render();
+      for (const k of act.keys) await tap(k, 380);
+    } else if (act.type === "goto_measure") {
+      Machine.surface = act.surface || "road_dry";
+      Machine.points = [];
+      Machine.screen = "menu";
+      Machine.menuIdx = 0;
+      Machine.render();
+      await tap("确认", 350);
+    } else if (act.type === "measure_touch_error") {
+      Machine.screen = "measure";
+      Machine.render();
+      Machine.startScan("measure");
+      await this.sleep(950);
+      if (this.runId === myRun) Machine.triggerTouchFault();
+    } else if (act.type === "measure_point") {
+      Machine.screen = "measure";
+      Machine.render();
+      await new Promise((r) => Machine.startScan("measure", r));
+    } else if (act.type === "measure_remaining_points") {
+      Machine.screen = "measure";
+      while (Machine.points.length < 5 && this.runId === myRun) {
+        await new Promise((r) => Machine.startScan("measure", r));
+        await this.sleep(300);
+      }
+    } else if (act.type === "show_stats") {
+      await tap("计算", 400);
+    } else if (act.type === "power_off") {
+      await this.sleep(800);
+      if (this.runId === myRun) Machine.togglePower(false);
+    }
+  },
+
+  updateUI(step) {
+    document.getElementById("vid-chapter").textContent = step.chapter_title;
+    document.getElementById("vid-step-counter").textContent = `${this.idx + 1} / ${SCRIPT.length}`;
+    document.getElementById("vid-subtitle").textContent = step.text;
+    document.getElementById("vid-progress").style.width = "0%";
+    document.querySelectorAll(".pill").forEach((p) => {
+      p.classList.toggle("active", Number(p.dataset.ch) === step.chapter);
+    });
+  },
+
+  async playFrom(index) {
+    AudioEngine.unlock();
+    this.idx = Math.max(0, Math.min(SCRIPT.length - 1, index));
+    this.playing = true;
+    const myRun = ++this.runId;
+    Machine.stopScan();
+    if (this.idx > 2 && !Machine.power) Machine.togglePower(true);
+    document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+
+    while (this.playing && this.idx < SCRIPT.length && this.runId === myRun) {
+      const step = SCRIPT[this.idx];
+      this.updateUI(step);
+      const fbEl = document.getElementById("vid-fallback-note");
+
+      // 双屏障同步：语音播完 AND 动作演完
+      await Promise.all([
+        AudioEngine.playStep(
+          step,
+          (p) => { if (this.runId === myRun) document.getElementById("vid-progress").style.width = `${Math.round(p * 100)}%`; },
+          (msg) => {
+            if (msg) { fbEl.textContent = msg; fbEl.classList.remove("hidden"); }
+            else fbEl.classList.add("hidden");
+          }
+        ),
+        this.runAction(step.action, myRun)
+      ]);
+
+      if (!this.playing || this.runId !== myRun) break;
+
+      const nextStep = SCRIPT[this.idx + 1];
+      const isChapterEnd = !nextStep || nextStep.chapter !== step.chapter;
+      await this.sleep(isChapterEnd ? 1100 : 650);
+      if (!this.playing || this.runId !== myRun) break;
+
+      if (isChapterEnd && document.getElementById("chk-pause-ch").checked && nextStep) {
+        this.idx += 1;
+        this.pause();
+        this.updateUI(SCRIPT[this.idx]);
+        break;
+      }
+      this.idx += 1;
+    }
+
+    if (this.idx >= SCRIPT.length && this.runId === myRun) {
+      this.playing = false;
+      this.idx = 0;
+      document.getElementById("btn-play").textContent = "▶ 重新播放";
+    }
+  },
+
+  pause() {
+    this.playing = false;
+    this.runId += 1;
+    AudioEngine.stop();
+    Machine.stopScan();
+    document.getElementById("btn-play").textContent = "▶ 继续播放";
+  }
+};
+
+/* ===== 实操考核模块 ===== */
+const Exam = {
+  tasks: [
+    { key: "stdDone", label: "第 1 关：切换至“标准校准块”并开机完成标准块检定合格" },
+    { key: "maxDSet", label: "第 2 关：进入参数设置，将最大理论密度修改为 2.512" },
+    { key: "thickSet", label: "第 3 关：将铺层厚度修改为 40 mm 并保存" },
+    { key: "pts3Done", label: "第 4 关：进入路面密度测试，无触碰完成至少 3 点测量" },
+    { key: "statsDone", label: "第 5 关：按【计算】键输出统计压实度结果" }
+  ],
+
+  check() {
+    const container = document.getElementById("exam-tasks");
+    let doneCount = 0;
+    container.innerHTML = this.tasks.map((t) => {
+      const ok = !!Machine.examFlags[t.key];
+      if (ok) doneCount += 1;
+      return `<div class="task-item ${ok ? "done" : ""}"><span>${ok ? "✅" : "⬜"}</span><span>${t.label}</span></div>`;
+    }).join("");
+
+    const penalty = Machine.touchFaultCount * 5;
+    const score = Math.max(0, doneCount * 20 - penalty);
+    document.getElementById("exam-score-tag").textContent = `得分：${score} / 100`;
+
+    const cert = document.getElementById("exam-cert");
+    if (doneCount === this.tasks.length) {
+      const name = document.getElementById("stu-name").value.trim() || "未填写姓名";
+      const sid = document.getElementById("stu-id").value.trim() || "未填写学号";
+      const now = new Date().toLocaleString("zh-CN");
+      cert.classList.remove("hidden");
+      cert.innerHTML = `
+        <div style="font-weight:800;color:var(--brand);font-size:14px;margin-bottom:6px;">🎓 LRK-WH802L 实操考核通过凭证</div>
+        <div style="font-size:12.5px;line-height:1.7;">
+          学生：<strong data-student="name"></strong> &nbsp;|&nbsp; 学号：<strong data-student="id"></strong><br/>
+          考核成绩：<strong>${score} 分</strong>（违规触碰 ${Machine.touchFaultCount} 次）<br/>
+          完成时间：${now}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">请直接手机截图提交给指导老师</div>`;
+      cert.querySelector('[data-student="name"]').textContent = name;
+      cert.querySelector('[data-student="id"]').textContent = sid;
+    } else {
+      cert.classList.add("hidden");
+    }
+  }
+};
+
+/* ===== 初始化交互绑定 ===== */
+(function initApp() {
+  // 生成章节快速跳转胶囊
+  const pillsWrap = document.getElementById("chapter-pills");
+  const seen = new Set();
+  SCRIPT.forEach((s, idx) => {
+    if (!seen.has(s.chapter)) {
+      seen.add(s.chapter);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (s.chapter === 0 ? " active" : "");
+      b.dataset.ch = s.chapter;
+      b.textContent = s.chapter_title;
+      b.onclick = () => Player.playFrom(idx);
+      pillsWrap.appendChild(b);
+    }
+  });
+
+  // 底部标签切换
+  let currentTab = "video";
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.onclick = () => {
+      const tab = btn.dataset.tab;
+      if (tab !== "video" && Player.playing) Player.pause();
+      if (tab === "exam" && currentTab !== "exam") Machine.reset();
+      currentTab = tab;
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n === btn));
+      document.getElementById("panel-video").classList.toggle("hidden", tab !== "video");
+      document.getElementById("panel-sim").classList.toggle("hidden", tab !== "sim");
+      document.getElementById("panel-exam").classList.toggle("hidden", tab !== "exam");
+      document.getElementById("panel-manual").classList.toggle("hidden", tab !== "manual");
+      document.getElementById("gauge-container").classList.toggle("hidden", tab === "manual");
+      if (tab === "exam") Exam.check();
+    };
+  });
+
+  // 播放器控制
+  document.getElementById("btn-play").onclick = () => {
+    if (Player.playing) Player.pause();
+    else Player.playFrom(Player.idx);
+  };
+  document.getElementById("btn-prev").onclick = () => Player.playFrom(Math.max(0, Player.idx - 1));
+  document.getElementById("btn-next").onclick = () => Player.playFrom(Math.min(SCRIPT.length - 1, Player.idx + 1));
+  document.getElementById("sel-rate").onchange = (e) => {
+    AudioEngine.rate = parseFloat(e.target.value);
+    AudioEngine.el.playbackRate = AudioEngine.rate;
+  };
+  document.getElementById("btn-mute").onclick = (e) => {
+    AudioEngine.muted = !AudioEngine.muted;
+    e.target.classList.toggle("muted", AudioEngine.muted);
+    e.target.textContent = AudioEngine.muted ? "🔇 已静音" : "🔊 语音开";
+    if (Player.playing) Player.playFrom(Player.idx);
+  };
+
+  // 仪器按键绑定
+  document.getElementById("btn-power").onclick = () => Machine.togglePower();
+  document.getElementById("btn-touch-fault").onclick = () => Machine.triggerTouchFault();
+  document.querySelectorAll(".kbtn").forEach((b) => {
+    b.onclick = () => Machine.pressKey(b.dataset.key);
+  });
+
+  // 工况切换
+  document.querySelectorAll(".env-chip").forEach((c) => {
+    c.onclick = () => {
+      document.querySelectorAll(".env-chip").forEach((x) => x.classList.toggle("active", x.dataset.surface === c.dataset.surface));
+      Machine.surface = c.dataset.surface;
+      Machine.render();
+    };
+  });
+  document.getElementById("btn-reset-sim").onclick = () => Machine.reset();
+  document.getElementById("btn-export-csv").onclick = () => {
+    if (!Machine.points.length) { alert("请先在路面密度测试中完成测量后再导出。"); return; }
+    const header = "测点,实测密度(g/cm3),压实度(%),空隙率(%)\n";
+    const rows = Machine.points.map((p) => `${p.idx},${p.density},${p.comp},${p.voids}`).join("\n");
+    const blob = new Blob(["\ufeff" + header + rows], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "LRK-WH802L_实测数据.csv";
+    a.click();
+  };
+
+  // 随堂记录表自动计算
+  const tbody = document.getElementById("rec-tbody");
+  for (let i = 1; i <= 5; i++) {
+    tbody.innerHTML += `<tr><td>第 ${i} 点</td><td><input class="rec-d" type="number" step="0.001" placeholder="2.360" /></td><td class="rec-k">—</td><td class="rec-v">—</td></tr>`;
+  }
+  const recalc = () => {
+    const maxD = parseFloat(document.getElementById("rec-maxd").value) || 2.485;
+    let sum = 0, cnt = 0;
+    document.querySelectorAll("#rec-tbody tr").forEach((tr) => {
+      const v = parseFloat(tr.querySelector(".rec-d").value);
+      if (!isNaN(v) && v > 0) {
+        const k = (v / maxD) * 100;
+        tr.querySelector(".rec-k").textContent = k.toFixed(1) + "%";
+        tr.querySelector(".rec-v").textContent = (100 - k).toFixed(1) + "%";
+        sum += v; cnt += 1;
+      } else {
+        tr.querySelector(".rec-k").textContent = "—";
+        tr.querySelector(".rec-v").textContent = "—";
+      }
+    });
+    if (cnt > 0) {
+      const avgD = sum / cnt;
+      const avgK = (avgD / maxD) * 100;
+      document.getElementById("rec-avg-d").textContent = avgD.toFixed(3);
+      document.getElementById("rec-avg-k").textContent = avgK.toFixed(1) + "%";
+      document.getElementById("rec-avg-v").textContent = (100 - avgK).toFixed(1) + "%";
+    }
+  };
+  document.getElementById("rec-maxd").oninput = recalc;
+  tbody.addEventListener("input", recalc);
+
+  Machine.render();
+  Exam.check();
+})();
+</script>
+</body>
+</html>
